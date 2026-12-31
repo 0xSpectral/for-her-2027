@@ -1,3 +1,14 @@
+
+
+
+
+Leo Goga
+
+
+index
+
+Экспортировать
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -17,9 +28,9 @@
       --bg-bot: #0c0907;
       --pine: #164f38;
       --pine-light: #2b8a62;
-      --surface: rgba(14, 24, 19, 0.72);
-      --surface-strong: rgba(10, 18, 14, 0.92);
-      --border: rgba(247, 214, 155, 0.22);
+      --surface: rgba(14, 24, 19, 0.78);
+      --surface-strong: rgba(10, 18, 14, 0.94);
+      --border: rgba(247, 214, 155, 0.25);
       --gold: #f7d69b;
       --gold-soft: #fff0c8;
       --ruby: #e84855;
@@ -49,17 +60,16 @@
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(28, 86, 61, 0.34), transparent 52%),
-        radial-gradient(ellipse at 85% 28%, rgba(247, 214, 155, 0.08), transparent 44%),
-        radial-gradient(ellipse at 12% 72%, rgba(232, 72, 85, 0.08), transparent 46%),
+        radial-gradient(ellipse at 50% 0%, rgba(28, 86, 61, 0.36), transparent 52%),
+        radial-gradient(ellipse at 85% 28%, rgba(247, 214, 155, 0.09), transparent 44%),
+        radial-gradient(ellipse at 12% 72%, rgba(232, 72, 85, 0.09), transparent 46%),
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
       overflow-x: hidden;
       position: relative;
-      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 88px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 90px);
     }
 
-    /* Полноэкранный снег и эффекты без тяжёлых фильтров */
-    #snowCanvas,
+    /* Оптимизированный единый слой для снега и искр (вместо двух канвасов) */
     #fxCanvas {
       position: fixed;
       inset: 0;
@@ -67,17 +77,19 @@
       height: 100%;
       pointer-events: none;
       display: block;
+      z-index: 2;
     }
-    #snowCanvas { z-index: 1; }
-    #fxCanvas { z-index: 40; }
 
-    /* Декоративные еловые ветки по углам (чистый SVG — 0 лагов) */
+    /* =====================================================
+       ВЕРХНЯЯ И БОКОВЫЕ НОВОГОДНИЕ ГИРЛЯНДЫ + ЕЛОВЫЕ ВЕТКИ
+       (Чистый CSS/SVG — работают на GPU, не жрут RAM на iOS)
+    ===================================================== */
     .garland-top {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: 36px;
+      height: 44px;
       z-index: 30;
       pointer-events: none;
       display: flex;
@@ -87,35 +99,58 @@
     }
     .garland-wire {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 16px;
-      border-bottom: 1px solid rgba(255, 240, 200, 0.16);
+      top: -6px;
+      left: -10px;
+      right: -10px;
+      height: 22px;
+      border-bottom: 1.5px solid rgba(255, 240, 200, 0.22);
       border-radius: 0 0 50% 50%;
     }
     .bulb {
-      width: 6px;
-      height: 9px;
-      border-radius: 50%;
-      margin-top: 8px;
-      opacity: 0.9;
-      animation: twinkle 2.4s ease-in-out infinite;
+      width: 7px;
+      height: 10px;
+      border-radius: 50% 50% 55% 55%;
+      margin-top: 11px;
+      position: relative;
+      animation: twinkle 2.2s ease-in-out infinite;
     }
-    .bulb:nth-child(2n) { background: #ffe4a3; box-shadow: 0 0 8px #f7d69b; animation-delay: 0.4s; }
-    .bulb:nth-child(3n) { background: #ff6b7a; box-shadow: 0 0 8px #e84855; animation-delay: 0.9s; }
-    .bulb:nth-child(5n) { background: #6ee7b7; box-shadow: 0 0 8px #34d399; animation-delay: 1.3s; }
-    .bulb:nth-child(odd) { background: #fff5d6; box-shadow: 0 0 8px #ffecc2; }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 3px;
+      height: 3px;
+      background: #233329;
+      border-radius: 1px;
+    }
+    .bulb:nth-child(2n) { background: #ffe4a3; box-shadow: 0 0 10px 2px rgba(247, 214, 155, 0.75); animation-delay: 0.35s; }
+    .bulb:nth-child(3n) { background: #ff6b7a; box-shadow: 0 0 10px 2px rgba(232, 72, 85, 0.75); animation-delay: 0.85s; }
+    .bulb:nth-child(5n) { background: #6ee7b7; box-shadow: 0 0 10px 2px rgba(52, 211, 153, 0.75); animation-delay: 1.25s; }
+    .bulb:nth-child(odd) { background: #fff5d6; box-shadow: 0 0 10px 2px rgba(255, 236, 194, 0.75); }
+
+    /* Декоративные еловые лапы и шарики по углам сверху */
+    .corner-branch {
+      position: fixed;
+      top: 0;
+      width: 110px;
+      height: 90px;
+      z-index: 28;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+    .corner-branch.left { left: -8px; }
+    .corner-branch.right { right: -8px; transform: scaleX(-1); }
 
     /* =====================================================
-       ВХОД-КОНВЕРТ (ДЛЯ МУЗЫКИ И ВАУ-ЗАПУСКА ЁЛКИ)
+       СТАРТОВЫЙ КОНВЕРТ (ВХОД)
     ===================================================== */
     #gate {
       position: fixed;
       inset: 0;
       z-index: 120;
       background:
-        radial-gradient(circle at 50% 40%, rgba(22, 79, 56, 0.42), transparent 56%),
+        radial-gradient(circle at 50% 40%, rgba(22, 79, 56, 0.45), transparent 56%),
         #050a08;
       display: flex;
       flex-direction: column;
@@ -135,8 +170,8 @@
       max-width: 330px;
       padding: 36px 24px 32px;
       border-radius: 26px;
-      background: linear-gradient(155deg, rgba(20, 44, 34, 0.95), rgba(9, 17, 13, 0.98));
-      border: 1px solid rgba(247, 214, 155, 0.38);
+      background: linear-gradient(155deg, rgba(20, 44, 34, 0.96), rgba(9, 17, 13, 0.98));
+      border: 1px solid rgba(247, 214, 155, 0.4);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       cursor: pointer;
       transition: transform 0.2s ease;
@@ -180,7 +215,7 @@
     ===================================================== */
     .topbar {
       position: fixed;
-      top: 16px;
+      top: 18px;
       left: 0;
       right: 0;
       z-index: 35;
@@ -217,7 +252,7 @@
       transform: translateX(-50%);
       z-index: 36;
       display: flex;
-      gap: 4px;
+      gap: 2px;
       padding: 6px;
       border-radius: 999px;
       background: rgba(10, 18, 14, 0.94);
@@ -227,9 +262,9 @@
     .dock a {
       text-decoration: none;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 500;
-      padding: 8px 13px;
+      padding: 8px 11px;
       border-radius: 999px;
       white-space: nowrap;
       transition: background 0.2s ease, color 0.2s ease;
@@ -248,10 +283,10 @@
       width: 100%;
       max-width: 720px;
       margin: 0 auto;
-      padding: calc(env(safe-area-inset-top, 16px) + 76px) 16px 20px;
+      padding: calc(env(safe-area-inset-top, 16px) + 78px) 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      gap: 30px;
     }
 
     .card {
@@ -261,6 +296,7 @@
       border-radius: 26px;
       padding: 24px 18px;
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      position: relative;
     }
 
     .kicker {
@@ -290,8 +326,27 @@
       margin: 0 auto 18px;
     }
 
+    /* Мини-гирлянда внутри секций */
+    .mini-garland {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .mini-garland span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: twinkle 2s ease-in-out infinite;
+    }
+    .mini-garland span:nth-child(2) { background: #ff6b7a; box-shadow: 0 0 8px #e84855; animation-delay: 0.5s; }
+    .mini-garland span:nth-child(3) { background: #6ee7b7; box-shadow: 0 0 8px #34d399; animation-delay: 1s; }
+    .mini-garland span:nth-child(4) { background: #fff5d6; box-shadow: 0 0 8px #ffecc2; animation-delay: 1.4s; }
+
     /* =====================================================
-       1. ГЕРОЙ И БЕСШОВНАЯ ЖИВАЯ ЁЛКА (БЕЗ ГРАНИЦ)
+       1. ГЕРОЙ И БЕСШОВНАЯ ЖИВАЯ ЁЛКА
     ===================================================== */
     .hero {
       display: flex;
@@ -303,7 +358,7 @@
     .hero-year {
       font-family: var(--serif);
       font-style: italic;
-      font-size: clamp(46px, 13vw, 76px);
+      font-size: clamp(48px, 13vw, 78px);
       line-height: 0.95;
       color: var(--gold-soft);
       text-shadow: 0 0 24px rgba(247, 214, 155, 0.35);
@@ -319,11 +374,10 @@
       font-style: italic;
     }
 
-    /* Без фона, без рамок, без теней — ёлка просто парит на странице */
     .tree-wrap {
       width: 100%;
       max-width: 420px;
-      height: 440px;
+      height: 435px;
       margin: 6px auto 0;
       position: relative;
     }
@@ -334,7 +388,7 @@
     }
 
     /* =====================================================
-       2. СЧЁТЧИК "МЫ ВМЕСТЕ С 10 ОКТЯБРЯ 2026 12:36" (ДО МС)
+       2. СЧЁТЧИК "МЫ ВМЕСТЕ" (10 ОКТЯБРЯ 2026 12:36)
     ===================================================== */
     .together-grid {
       display: grid;
@@ -367,7 +421,131 @@
     }
 
     /* =====================================================
-       3. КОЛОДА ПРИЗНАНИЙ (БЕЗ СЛОВА "ИНТЕРАКТИВ")
+       3. НОВОГОДНЕЕ ПИСЬМО (ОТКРЫВАЕТСЯ ПО НАЖАТИЮ)
+    ===================================================== */
+    .letter-envelope-btn {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+      padding: 26px 20px;
+      border-radius: 22px;
+      border: 1px solid rgba(247, 214, 155, 0.42);
+      background: linear-gradient(155deg, rgba(24, 54, 41, 0.92), rgba(10, 20, 15, 0.96));
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .letter-envelope-btn:active {
+      transform: scale(0.97);
+    }
+    .letter-wax {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ff8a96, #c93342 70%, #7d1924);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 18px rgba(232, 72, 85, 0.55);
+    }
+    .letter-btn-title {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 24px;
+      color: var(--gold-soft);
+    }
+    .letter-btn-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Модальное окно самого письма */
+    #letterModal {
+      position: fixed;
+      inset: 0;
+      z-index: 170;
+      background: rgba(4, 9, 7, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+    #letterModal.open {
+      display: flex;
+      animation: fadeIn 0.3s ease;
+    }
+    .letter-paper {
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: linear-gradient(180deg, #fbf4e4 0%, #f3e6cb 100%);
+      color: #2b1e16;
+      border-radius: 22px;
+      padding: 32px 24px 28px;
+      border: 2px solid #d4b072;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      position: relative;
+      animation: letterPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-paper-head {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed rgba(139, 98, 45, 0.35);
+    }
+    .letter-paper-head h3 {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 30px;
+      color: #7d1924;
+    }
+    .letter-paper-head span {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #7d6240;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .letter-body {
+      font-family: var(--serif);
+      font-size: 20px;
+      line-height: 1.55;
+      color: #2c1f16;
+      white-space: pre-line;
+      margin-bottom: 22px;
+    }
+    .letter-sign {
+      text-align: right;
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 22px;
+      color: #7d1924;
+      margin-bottom: 20px;
+    }
+    .letter-close-btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid #8b622d;
+      background: #2b1e16;
+      color: #ffecc2;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* =====================================================
+       4. КАРТОЧКИ-ПРИЗНАНИЯ
     ===================================================== */
     .deck-stage {
       position: relative;
@@ -388,28 +566,10 @@
       cursor: pointer;
       transition: transform 0.3s ease, opacity 0.3s ease;
     }
-    .love-card .num {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--gold);
-    }
-    .love-card .quote {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: clamp(22px, 5.8vw, 28px);
-      line-height: 1.22;
-      color: var(--text);
-    }
-    .love-card .foot {
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .deck-controls {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-    }
+    .love-card .num { font-family: var(--mono); font-size: 11px; color: var(--gold); }
+    .love-card .quote { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 5.8vw, 28px); line-height: 1.22; color: var(--text); }
+    .love-card .foot { font-size: 12px; color: var(--muted); }
+    .deck-controls { display: flex; align-items: center; justify-content: center; gap: 12px; }
     .btn-pill {
       padding: 10px 18px;
       border-radius: 999px;
@@ -423,14 +583,15 @@
     .btn-pill:active { transform: scale(0.96); }
 
     /* =====================================================
-       4. ПЛАВНОЕ ДВИЖЕНИЕ 21 ФОТО (GPU transform, 60 FPS)
+       5. ОПТИМИЗИРОВАННАЯ ЛЕНТА НА 21 ФОТО (БЕЗ ПЕРЕГРУЗА RAM)
+       Только 2 ряда, 1 клон на ленту и lazy-декодирование
     ===================================================== */
     .marquee {
       width: 100%;
       overflow: hidden;
       margin-bottom: 12px;
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-      mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
     }
     .marquee-track {
       display: flex;
@@ -439,23 +600,23 @@
       will-change: transform;
       transform: translate3d(0, 0, 0);
     }
-    .marquee.left .marquee-track { animation: slideLeft 34s linear infinite; }
-    .marquee.right .marquee-track { animation: slideRight 38s linear infinite; }
+    .marquee.left .marquee-track { animation: slideLeft 42s linear infinite; }
+    .marquee.right .marquee-track { animation: slideRight 46s linear infinite; }
     .marquee:hover .marquee-track,
     .marquee:active .marquee-track { animation-play-state: paused; }
 
     .photo-card {
-      flex: 0 0 142px;
+      flex: 0 0 138px;
       background: #f8f3e8;
       color: #1f1712;
-      padding: 7px 7px 12px;
+      padding: 6px 6px 11px;
       border-radius: 13px;
       cursor: pointer;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34);
     }
     .photo-card img {
       width: 100%;
-      height: 162px;
+      height: 158px;
       object-fit: cover;
       border-radius: 8px;
       display: block;
@@ -465,7 +626,7 @@
       margin-top: 6px;
       font-family: var(--serif);
       font-style: italic;
-      font-size: 14px;
+      font-size: 13.5px;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
@@ -473,15 +634,9 @@
     }
 
     /* =====================================================
-       5. ЗАГАДАТЬ ЖЕЛАНИЕ
+       6. ЗАГАДАТЬ ЖЕЛАНИЕ
     ===================================================== */
-    .wish-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-width: 480px;
-      margin: 0 auto;
-    }
+    .wish-row { display: flex; flex-direction: column; gap: 10px; max-width: 480px; margin: 0 auto; }
     .wish-input {
       width: 100%;
       padding: 14px 16px;
@@ -507,12 +662,7 @@
       cursor: pointer;
     }
     .primary-btn:active { transform: scale(0.98); }
-    .wish-status {
-      min-height: 20px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--gold-soft);
-    }
+    .wish-status { min-height: 20px; text-align: center; font-size: 13px; color: var(--gold-soft); }
 
     /* Просмотр фото */
     #viewer {
@@ -535,15 +685,10 @@
       border: 1px solid var(--border);
       object-fit: contain;
     }
-    .viewer-cap {
-      font-family: var(--serif);
-      font-style: italic;
-      font-size: 22px;
-      color: var(--gold-soft);
-    }
+    .viewer-cap { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--gold-soft); }
     .viewer-nav { display: flex; gap: 10px; }
 
-    /* Анимация сердечек при нажатии на любую кнопку */
+    /* Анимация сердечек при нажатии */
     .tap-heart {
       position: fixed;
       z-index: 200;
@@ -551,16 +696,16 @@
       font-size: 18px;
       line-height: 1;
       will-change: transform, opacity;
-      animation: heartFloat 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: heartFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     @keyframes heartFloat {
       0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 75px)) scale(1.25); opacity: 0; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 70px)) scale(1.25); opacity: 0; }
     }
     @keyframes twinkle {
       0%, 100% { opacity: 0.45; transform: scale(0.88); }
-      50% { opacity: 1; transform: scale(1.1); }
+      50% { opacity: 1; transform: scale(1.12); }
     }
     @keyframes slideLeft {
       0% { transform: translate3d(0, 0, 0); }
@@ -570,11 +715,20 @@
       0% { transform: translate3d(-50%, 0, 0); }
       100% { transform: translate3d(0, 0, 0); }
     }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes letterPop {
+      from { transform: translateY(24px) scale(0.94); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
 
     @media (max-width: 400px) {
       .tree-wrap { height: 390px; }
-      .photo-card { flex: 0 0 128px; }
-      .photo-card img { height: 146px; }
+      .photo-card { flex: 0 0 124px; }
+      .photo-card img { height: 142px; }
+      .dock a { padding: 8px 9px; font-size: 11px; }
     }
   </style>
 </head>
@@ -585,14 +739,34 @@
     <div class="garland-wire"></div>
   </div>
 
-  <canvas id="snowCanvas"></canvas>
+  <!-- Декоративные еловые веточки с шариками по углам (лёгкий SVG) -->
+  <svg class="corner-branch left" viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-5 5 C25 18, 52 22, 95 14" stroke="#1e5e43" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-5 24 C22 36, 48 40, 74 36" stroke="#174a34" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-5 44 C18 52, 36 56, 52 54" stroke="#123d2b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="62" cy="24" r="6" fill="#e84855"/>
+    <circle cx="60" cy="22" r="1.8" fill="#ffc2c7"/>
+    <circle cx="34" cy="40" r="5" fill="#f7d69b"/>
+    <circle cx="32.5" cy="38.5" r="1.4" fill="#fff8e1"/>
+  </svg>
+  <svg class="corner-branch right" viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M-5 5 C25 18, 52 22, 95 14" stroke="#1e5e43" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-5 24 C22 36, 48 40, 74 36" stroke="#174a34" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-5 44 C18 52, 36 56, 52 54" stroke="#123d2b" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="62" cy="24" r="6" fill="#e84855"/>
+    <circle cx="60" cy="22" r="1.8" fill="#ffc2c7"/>
+    <circle cx="34" cy="40" r="5" fill="#f7d69b"/>
+    <circle cx="32.5" cy="38.5" r="1.4" fill="#fff8e1"/>
+  </svg>
+
+  <!-- Единый оптимизированный Canvas для снега и искр -->
   <canvas id="fxCanvas"></canvas>
 
-  <audio id="bgMusic" loop preload="auto">
+  <audio id="bgMusic" loop preload="metadata">
     <source src="music.mp3" type="audio/mpeg" />
   </audio>
 
-  <!-- Конверт -->
+  <!-- Входной конверт -->
   <div id="gate">
     <div class="envelope" id="openGateBtn">
       <div class="seal">♥</div>
@@ -621,6 +795,7 @@
 
     <!-- 2. ТОЧНЫЙ СЧЁТЧИК "МЫ ВМЕСТЕ" С 10 ОКТЯБРЯ 2026 12:36 -->
     <section class="card" id="sec-time">
+      <div class="mini-garland"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="kicker">Наше время</div>
       <h2 class="title">Мы вместе уже</h2>
       <p class="sub">С 10 октября 2026 года, 12:36 — и каждая миллисекунда бесценна.</p>
@@ -633,7 +808,20 @@
       </div>
     </section>
 
-    <!-- 3. КАРТОЧКИ-ПРИЗНАНИЯ -->
+    <!-- 3. НОВОГОДНЕЕ ПИСЬМО (ОТКРЫВАЕТСЯ ПО КЛИКУ) -->
+    <section class="card" id="sec-letter">
+      <div class="mini-garland"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="kicker">Личное</div>
+      <h2 class="title">Письмо для тебя</h2>
+      <p class="sub">Я написал несколько тёплых слов от всего сердца — нажми на конверт, чтобы прочитать.</p>
+      <button class="letter-envelope-btn" id="openLetterBtn" type="button">
+        <span class="letter-wax">✉</span>
+        <span class="letter-btn-title">Открыть письмо</span>
+        <span class="letter-btn-sub">С Новым 2027 годом 🎄</span>
+      </button>
+    </section>
+
+    <!-- 4. КАРТОЧКИ-ПРИЗНАНИЯ -->
     <section class="card" id="sec-love">
       <div class="kicker">Для тебя</div>
       <h2 class="title">Почему ты — моё главное чудо</h2>
@@ -646,7 +834,7 @@
       </div>
     </section>
 
-    <!-- 4. ПЛАВНАЯ ЛЕНТА НА 21 ФОТО (phots/photo1.png ... photo21.png) -->
+    <!-- 5. ПЛАВНАЯ ЛЕНТА НА 21 ФОТО (phots/photo1.png ... photo21.png) -->
     <section class="card" id="sec-photos" style="padding-left:0;padding-right:0;overflow:hidden;">
       <div style="padding:0 18px;">
         <div class="kicker">Наши моменты</div>
@@ -654,12 +842,12 @@
         <p class="sub">Нажми на любой снимок, чтобы открыть его крупно.</p>
       </div>
       <div class="marquee left"><div class="marquee-track" id="row1"></div></div>
-      <div class="marquee right"><div class="marquee-track" id="row2"></div></div>
-      <div class="marquee left" style="margin-bottom:0;"><div class="marquee-track" id="row3"></div></div>
+      <div class="marquee right" style="margin-bottom:0;"><div class="marquee-track" id="row2"></div></div>
     </section>
 
-    <!-- 5. ЗАГАДАТЬ ЖЕЛАНИЕ -->
+    <!-- 6. ЗАГАДАТЬ ЖЕЛАНИЕ -->
     <section class="card" id="sec-wish">
+      <div class="mini-garland"><span></span><span></span><span></span><span></span><span></span></div>
       <div class="kicker">Новогоднее желание</div>
       <h2 class="title">Загадай желание на 2027</h2>
       <p class="sub">Напиши его ниже — оно улетит в зимнее небо искрами и сердечками.</p>
@@ -674,11 +862,33 @@
   <nav class="dock" id="dock">
     <a href="#sec-tree" class="active">Ёлка</a>
     <a href="#sec-time">Время</a>
-    <a href="#sec-love">Слова</a>
+    <a href="#sec-letter">Письмо</a>
     <a href="#sec-photos">21 фото</a>
     <a href="#sec-wish">Желание</a>
   </nav>
 
+  <!-- Модальное окно письма (ЗДЕСЬ МЕНЯЙ СВОЙ ТЕКСТ ПОЗДРАВЛЕНИЯ) -->
+  <div id="letterModal" role="dialog" aria-modal="true">
+    <div class="letter-paper">
+      <div class="letter-paper-head">
+        <span>31 декабря 2026 • Для самой любимой</span>
+        <h3>С Новым 2027 годом!</h3>
+      </div>
+      <div class="letter-body">
+Моя любимая,
+
+Вот и заканчивается 2026 год — год, который подарил мне самое дорогое: тебя. С 10 октября каждый мой день стал теплее, светлее и счастливее просто потому, что ты рядом.
+
+Спасибо тебе за твою улыбку, за смех, за заботу и за то, как легко и хорошо мне с тобой. Мне безумно нравятся все наши моменты — и я хочу, чтобы в 2027 году их стало ещё в сто раз больше.
+
+Пусть в новом году сбудутся все твои мечты, пусть глаза всегда сияют от счастья, а я буду рядом, чтобы поддерживать тебя, обнимать и напоминать, как сильно я тебя люблю.
+      </div>
+      <div class="letter-sign">С любовью, всегда твой ❤️</div>
+      <button class="letter-close-btn" id="closeLetterBtn" type="button">Закрыть письмо</button>
+    </div>
+  </div>
+
+  <!-- Просмотр фото -->
   <div id="viewer" role="dialog" aria-modal="true">
     <img id="viewerImg" src="" alt="Фото" />
     <div class="viewer-cap" id="viewerCap"></div>
@@ -694,7 +904,7 @@
        ГИРЛЯНДА СВЕРХУ
     ===================================================== */
     const garland = document.getElementById('garland');
-    const bulbCount = Math.min(26, Math.max(12, Math.floor(window.innerWidth / 28)));
+    const bulbCount = Math.min(24, Math.max(12, Math.floor(window.innerWidth / 28)));
     for (let i = 0; i < bulbCount; i++) {
       const b = document.createElement('span');
       b.className = 'bulb';
@@ -702,9 +912,9 @@
     }
 
     /* =====================================================
-       АНИМАЦИЯ СЕРДЕЧЕК ПРИ НАЖАТИИ НА ЛЮБУЮ КНОПКУ
+       АНИМАЦИЯ СЕРДЕЧЕК ПРИ НАЖАТИИ
     ===================================================== */
-    function burstHearts(x, y, count = 6) {
+    function burstHearts(x, y, count = 5) {
       const icons = ['❤️', '💖', '💕', '✨', '🤍'];
       for (let i = 0; i < count; i++) {
         const el = document.createElement('span');
@@ -712,18 +922,31 @@
         el.textContent = icons[i % icons.length];
         el.style.left = x + 'px';
         el.style.top = y + 'px';
-        el.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
+        el.style.setProperty('--dx', ((Math.random() - 0.5) * 84) + 'px');
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 920);
+        setTimeout(() => el.remove(), 860);
       }
     }
 
     document.addEventListener('click', (e) => {
       const target = e.target.closest('button, a, .envelope, .love-card, .photo-card');
       if (!target) return;
-      const x = e.clientX || (window.innerWidth / 2);
-      const y = e.clientY || (window.innerHeight / 2);
-      burstHearts(x, y, 5);
+      burstHearts(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, 5);
+    });
+
+    /* =====================================================
+       ОТКРЫТИЕ / ЗАКРЫТИЕ ПИСЬМА
+    ===================================================== */
+    const letterModal = document.getElementById('letterModal');
+    document.getElementById('openLetterBtn').addEventListener('click', () => {
+      letterModal.classList.add('open');
+      launchSparks(window.innerWidth / 2, window.innerHeight * 0.4, 2);
+    });
+    document.getElementById('closeLetterBtn').addEventListener('click', () => {
+      letterModal.classList.remove('open');
+    });
+    letterModal.addEventListener('click', (e) => {
+      if (e.target === letterModal) letterModal.classList.remove('open');
     });
 
     /* =====================================================
@@ -735,7 +958,7 @@
     const audioBtn = document.getElementById('audioBtn');
     const audioText = document.getElementById('audioText');
     let playing = false;
-    let treeIgnitionStart = null; // момент зажигания ёлки
+    let treeIgnitionStart = null;
 
     function syncAudio() {
       audioBtn.classList.toggle('playing', playing);
@@ -761,6 +984,7 @@
 
     /* =====================================================
        СЧЁТЧИК "МЫ ВМЕСТЕ" С 10 ОКТЯБРЯ 2026 12:36 (ДО МС)
+       Оптимизирован: обновляется раз в ~41мс (24fps для цифр — экономит CPU/RAM iOS)
     ===================================================== */
     const togetherStart = new Date(2026, 9, 10, 12, 36, 0, 0).getTime();
     const dEl = document.getElementById('tDays');
@@ -771,20 +995,14 @@
 
     function updateTogether() {
       const diff = Math.max(0, Date.now() - togetherStart);
-      const days = Math.floor(diff / 86400000);
-      const hours = Math.floor((diff / 3600000) % 24);
-      const mins = Math.floor((diff / 60000) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-      const ms = Math.floor(diff % 1000);
-
-      dEl.textContent = String(days).padStart(2, '0');
-      hEl.textContent = String(hours).padStart(2, '0');
-      mEl.textContent = String(mins).padStart(2, '0');
-      sEl.textContent = String(secs).padStart(2, '0');
-      msEl.textContent = String(ms).padStart(3, '0');
-      requestAnimationFrame(updateTogether);
+      dEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      hEl.textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+      mEl.textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      sEl.textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      msEl.textContent = String(Math.floor(diff % 1000)).padStart(3, '0');
     }
     updateTogether();
+    setInterval(updateTogether, 41);
 
     /* =====================================================
        КАРТОЧКИ-ПРИЗНАНИЯ
@@ -829,32 +1047,32 @@
 
     /* =====================================================
        ГАЛЕРЕЯ 21 ФОТО (phots/photo1.png ... photo21.png)
+       Оптимизировано для iPhone Safari:
+       - только 2 ряда (1..11 и 12..21)
+       - decoding="async" + loading="lazy"
     ===================================================== */
     const PHOTO_DIR = 'phots';
     const PHOTO_COUNT = 21;
     const captions = [
-      'Пикми ты)', 'Пикми я)', 'Сердечко для тебя', 'Любимый вечер',
-      'Красивая ты', 'Мы на фоне других', 'О здесь я тебе поддаюсь', 'Тусим вместе',
-      'Ми в телевизоре', 'Моя красатулька', 'Мой пальчик тогда бобо(', 'Ааа новогдний вайб',
-      'Сплюшкинс я )', 'Сплюшкинс ты)', 'Один из лучших дней моей жизни!', 'Самые красивые :)',
-      'Ты реально хорошо играешь', 'О мы здесь как муж и жена', 'Слушаем как одно целое)', 'Осенний вааааайб',
-      'Смущалка ты'
+      'Самый тёплый кадр', 'Твоя улыбка', 'Вместе уютнее', 'Любимый вечер',
+      'Искры счастья', 'Только мы', 'Твои глаза', 'Момент тишины',
+      'Смех до слёз', 'Маленькое чудо', 'Держась за руки', 'Зимняя сказка',
+      'Бесценный день', 'Свет в темноте', 'Мой талисман', 'Нежность',
+      'В унисон', 'Солнце зимой', 'Навсегда в сердце', 'Перед полуночью',
+      'В 2027 вместе'
     ];
 
     function fallbackPhoto(n) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="380" viewBox="0 0 320 380">
-        <rect width="320" height="380" fill="#13261e"/>
-        <text x="160" y="182" fill="#f7d69b" font-family="Georgia,serif" font-style="italic" font-size="24" text-anchor="middle">photo${n}.png</text>
-        <text x="160" y="212" fill="#b9c5be" font-family="monospace" font-size="12" text-anchor="middle">phots/</text>
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="280" height="320" viewBox="0 0 280 320">
+        <rect width="280" height="320" fill="#13261e"/>
+        <text x="140" y="154" fill="#f7d69b" font-family="Georgia,serif" font-style="italic" font-size="22" text-anchor="middle">photo${n}.png</text>
+        <text x="140" y="182" fill="#b9c5be" font-family="monospace" font-size="11" text-anchor="middle">phots/</text>
       </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    const rows = [
-      document.getElementById('row1'),
-      document.getElementById('row2'),
-      document.getElementById('row3')
-    ];
+    const row1 = document.getElementById('row1');
+    const row2 = document.getElementById('row2');
     const viewer = document.getElementById('viewer');
     const viewerImg = document.getElementById('viewerImg');
     const viewerCap = document.getElementById('viewerCap');
@@ -868,20 +1086,31 @@
       viewer.classList.add('open');
     }
 
-    for (let r = 0; r < 3; r++) {
-      const start = r * 7 + 1;
-      const end = Math.min(start + 6, PHOTO_COUNT);
+    function fillRow(container, start, end) {
       for (let copy = 0; copy < 2; copy++) {
         for (let i = start; i <= end; i++) {
           const card = document.createElement('div');
           card.className = 'photo-card';
-          card.innerHTML = `<img src="${PHOTO_DIR}/photo${i}.png" alt="photo${i}" loading="lazy" /><div class="cap">${captions[i - 1]}</div>`;
-          card.querySelector('img').onerror = function () { this.onerror = null; this.src = fallbackPhoto(i); };
+          const img = document.createElement('img');
+          img.src = `${PHOTO_DIR}/photo${i}.png`;
+          img.alt = `photo${i}`;
+          img.loading = 'lazy';
+          img.decoding = 'async';
+          img.onerror = function () { this.onerror = null; this.src = fallbackPhoto(i); };
+
+          const cap = document.createElement('div');
+          cap.className = 'cap';
+          cap.textContent = captions[i - 1];
+
+          card.appendChild(img);
+          card.appendChild(cap);
           card.addEventListener('click', () => openViewer(i));
-          rows[r].appendChild(card);
+          container.appendChild(card);
         }
       }
     }
+    fillRow(row1, 1, 11);
+    fillRow(row2, 12, 21);
 
     document.getElementById('vClose').addEventListener('click', () => viewer.classList.remove('open'));
     document.getElementById('vPrev').addEventListener('click', () => openViewer(activePhoto <= 1 ? PHOTO_COUNT : activePhoto - 1));
@@ -898,49 +1127,52 @@
     }, { passive: true });
 
     /* =====================================================
-       ЛЁГКИЙ СНЕГ И ИСКРЫ (БЕЗ shadowBlur — 60 FPS)
+       ЕДИНЫЙ ЛЁГКИЙ CANVAS ДЛЯ СНЕГА И ИСКР (1x DPR на iOS = в 4 раза меньше VRAM!)
     ===================================================== */
-    const snowCanvas = document.getElementById('snowCanvas');
-    const sCtx = snowCanvas.getContext('2d');
     const fxCanvas = document.getElementById('fxCanvas');
-    const fCtx = fxCanvas.getContext('2d');
+    const fCtx = fxCanvas.getContext('2d', { alpha: true });
     let flakes = [], sparks = [];
+    let isPageVisible = true;
+
+    document.addEventListener('visibilitychange', () => {
+      isPageVisible = !document.hidden;
+    });
 
     function resizeFX() {
       const w = window.innerWidth, h = window.innerHeight;
-      snowCanvas.width = w; snowCanvas.height = h;
-      fxCanvas.width = w; fxCanvas.height = h;
-      flakes = Array.from({ length: Math.min(90, Math.floor(w * 0.2)) }, () => ({
+      fxCanvas.width = w;
+      fxCanvas.height = h;
+      flakes = Array.from({ length: Math.min(75, Math.floor(w * 0.17)) }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 1 + Math.random() * 2.2,
-        vy: 0.5 + Math.random() * 1.1,
-        a: 0.25 + Math.random() * 0.55,
+        r: 1 + Math.random() * 2.1,
+        vy: 0.45 + Math.random() * 1.0,
+        a: 0.28 + Math.random() * 0.55,
         p: Math.random() * Math.PI * 2
       }));
     }
     resizeFX();
     window.addEventListener('resize', resizeFX);
 
-    function spawnBurst(x, y, count = 28) {
+    function spawnBurst(x, y, count = 24) {
       const cols = ['#ffe4a3', '#ff6b7a', '#6ee7b7', '#ffffff', '#f7d69b'];
       for (let i = 0; i < count; i++) {
         const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
-        const spd = 1.5 + Math.random() * 3.8;
+        const spd = 1.4 + Math.random() * 3.5;
         sparks.push({
           x, y,
           vx: Math.cos(a) * spd,
           vy: Math.sin(a) * spd,
           life: 1,
-          d: 0.018 + Math.random() * 0.015,
-          r: 1.8 + Math.random() * 2,
+          d: 0.02 + Math.random() * 0.015,
+          r: 1.8 + Math.random() * 1.8,
           c: cols[i % cols.length]
         });
       }
     }
     function launchSparks(x, y, times = 3) {
       for (let i = 0; i < times; i++) {
-        setTimeout(() => spawnBurst(x + (Math.random() - 0.5) * 120, y + (Math.random() - 0.5) * 80, 26), i * 190);
+        setTimeout(() => spawnBurst(x + (Math.random() - 0.5) * 110, y + (Math.random() - 0.5) * 70, 22), i * 190);
       }
     }
 
@@ -954,64 +1186,59 @@
     });
 
     function tickFX() {
-      const w = snowCanvas.width, h = snowCanvas.height;
-      sCtx.clearRect(0, 0, w, h);
-      sCtx.fillStyle = '#ffffff';
-      for (const f of flakes) {
-        f.y += f.vy;
-        f.x += Math.sin(f.y * 0.012 + f.p) * 0.35;
-        if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
-        sCtx.globalAlpha = f.a;
-        sCtx.beginPath();
-        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        sCtx.fill();
+      if (isPageVisible) {
+        const w = fxCanvas.width, h = fxCanvas.height;
+        fCtx.clearRect(0, 0, w, h);
+        fCtx.fillStyle = '#ffffff';
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.x += Math.sin(f.y * 0.012 + f.p) * 0.32;
+          if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
+          fCtx.globalAlpha = f.a;
+          fCtx.beginPath();
+          fCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          fCtx.fill();
+        }
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= p.d;
+          if (p.life <= 0) { sparks.splice(i, 1); continue; }
+          fCtx.globalAlpha = p.life;
+          fCtx.fillStyle = p.c;
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          fCtx.fill();
+        }
+        fCtx.globalAlpha = 1;
       }
-      sCtx.globalAlpha = 1;
-
-      fCtx.clearRect(0, 0, w, h);
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const p = sparks[i];
-        p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= p.d;
-        if (p.life <= 0) { sparks.splice(i, 1); continue; }
-        fCtx.globalAlpha = p.life;
-        fCtx.fillStyle = p.c;
-        fCtx.beginPath();
-        fCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        fCtx.fill();
-      }
-      fCtx.globalAlpha = 1;
       requestAnimationFrame(tickFX);
     }
     tickFX();
 
     /* =====================================================
-       ЖИВАЯ НАСТОЯЩАЯ ЁЛКА: СНАЧАЛА ТЁМНАЯ, ПОТОМ ЗАЖИГАЕТСЯ
-       ПЕРЕЛИВАЕТСЯ ИЗУМРУДОМ, ЗОЛОТОМ И РУБИНОВЫМИ ОГОНЬКАМИ
-       (БЕЗ КРУЧЕНИЯ ПАЛЬЦЕМ И БЕЗ ЛАГОВ)
+       ЖИВАЯ ЁЛКА (Оптимизирована: 1x буфер, но мягкая и яркая)
     ===================================================== */
     const treeCanvas = document.getElementById('treeCanvas');
-    const tCtx = treeCanvas.getContext('2d');
+    const tCtx = treeCanvas.getContext('2d', { alpha: true });
     const phrases = ['я тебя люблю', 'i love you', 'люблю тебя', 'ти амо', 'моё всё'];
     const nodes = [], bulbs = [];
 
     for (let i = 0; i < 20; i++) {
-      const t = i / 19; // 0 = макушка, 1 = низ
+      const t = i / 19;
       const y = -168 + t * 340;
       const r = 10 + Math.pow(t, 0.92) * 145;
       const n = Math.max(3, Math.floor(3 + t * 11));
       for (let j = 0; j < n; j++) {
         nodes.push({
-          t, y,
-          r,
+          t, y, r,
           a: (j / n) * Math.PI * 2 + i * 0.5,
           label: phrases[(i + j) % phrases.length],
-          size: 7.5 + t * 2.8,
+          size: 7.8 + t * 2.8,
           phase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    // Разноцветные огоньки гирлянды (красный, золотой, белый, бирюзовый)
     const bulbColors = ['#ff5964', '#ffd166', '#ffffff', '#6ee7b7', '#ff9ab8'];
     for (let i = 0; i < 110; i++) {
       const t = i / 109;
@@ -1027,23 +1254,21 @@
 
     function resizeTree() {
       const rect = treeCanvas.getBoundingClientRect();
-      treeCanvas.width = rect.width;
-      treeCanvas.height = rect.height;
+      treeCanvas.width = Math.max(1, Math.floor(rect.width));
+      treeCanvas.height = Math.max(1, Math.floor(rect.height));
     }
     resizeTree();
     window.addEventListener('resize', resizeTree);
 
-    // Аккуратная пятиконечная звезда в том же новогоднем стиле
     function drawStar(ctx, cx, cy, rOuter, rInner, glowAlpha) {
       ctx.save();
       ctx.translate(cx, cy);
-      // Мягкий ореол без дорогого shadowBlur
-      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rOuter * 2.4);
-      g.addColorStop(0, `rgba(255, 232, 160, ${0.75 * glowAlpha})`);
+      const g = ctx.createRadialGradient(0, 0, 2, 0, 0, rOuter * 2.5);
+      g.addColorStop(0, `rgba(255, 232, 160, ${0.8 * glowAlpha})`);
       g.addColorStop(1, 'rgba(255, 232, 160, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(0, 0, rOuter * 2.4, 0, Math.PI * 2);
+      ctx.arc(0, 0, rOuter * 2.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
@@ -1064,72 +1289,68 @@
 
     let rot = 0;
     function renderTree(now) {
-      const w = treeCanvas.width, h = treeCanvas.height;
-      const cx = w / 2, cy = h / 2 + 12;
-      const s = Math.min(w / 370, h / 420);
+      if (isPageVisible) {
+        const w = treeCanvas.width, h = treeCanvas.height;
+        const cx = w / 2, cy = h / 2 + 12;
+        const s = Math.min(w / 370, h / 420);
 
-      tCtx.clearRect(0, 0, w, h);
-      rot += 0.004;
+        tCtx.clearRect(0, 0, w, h);
+        rot += 0.004;
 
-      // Плавное зажигание снизу вверх после открытия открытки (2.2 секунды)
-      let ignite = 0;
-      if (treeIgnitionStart !== null) {
-        ignite = Math.min(1, (now - treeIgnitionStart) / 2200);
-      }
-
-      // Ствол
-      tCtx.fillStyle = '#3b2416';
-      tCtx.fillRect(cx - 10 * s, cy + 168 * s, 20 * s, 26 * s);
-
-      tCtx.textAlign = 'center';
-      tCtx.textBaseline = 'middle';
-
-      // Хвойные фразы (сначала тёмно-зелёные, потом зажигаются изумрудом и переливаются)
-      for (const p of nodes) {
-        const a = p.a + rot;
-        const z = Math.sin(a) * p.r;
-        const x = Math.cos(a) * p.r;
-        const depth = (z + 150) / 300;
-        if (depth < 0.12) continue;
-
-        const lit = ignite > (1 - p.t) * 0.85;
-        const wave = 0.5 + 0.5 * Math.sin(now * 0.0025 + p.phase);
-
-        tCtx.globalAlpha = 0.35 + depth * 0.65;
-        tCtx.font = `500 ${p.size * s * (0.85 + depth * 0.25)}px 'JetBrains Mono', monospace`;
-        if (!lit) {
-          tCtx.fillStyle = '#1b3b2c';
-        } else {
-          // Перелив между изумрудным, светло-хвойным и лёгким золотым бликом
-          tCtx.fillStyle = wave > 0.82 ? '#ffe599' : (wave > 0.4 ? '#4ad69a' : '#248f60');
+        let ignite = 0;
+        if (treeIgnitionStart !== null) {
+          ignite = Math.min(1, (now - treeIgnitionStart) / 2200);
         }
-        tCtx.fillText(p.label, cx + x * s, cy + p.y * s);
+
+        // Ствол
+        tCtx.fillStyle = '#3b2416';
+        tCtx.fillRect(cx - 10 * s, cy + 168 * s, 20 * s, 26 * s);
+
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+
+        for (const p of nodes) {
+          const a = p.a + rot;
+          const z = Math.sin(a) * p.r;
+          const x = Math.cos(a) * p.r;
+          const depth = (z + 150) / 300;
+          if (depth < 0.14) continue;
+
+          const lit = ignite > (1 - p.t) * 0.85;
+          const wave = 0.5 + 0.5 * Math.sin(now * 0.0025 + p.phase);
+
+          tCtx.globalAlpha = 0.35 + depth * 0.65;
+          tCtx.font = `500 ${p.size * s * (0.85 + depth * 0.25)}px 'JetBrains Mono', monospace`;
+          if (!lit) {
+            tCtx.fillStyle = '#1b3b2c';
+          } else {
+            tCtx.fillStyle = wave > 0.82 ? '#ffe599' : (wave > 0.4 ? '#4ad69a' : '#248f60');
+          }
+          tCtx.fillText(p.label, cx + x * s, cy + p.y * s);
+        }
+
+        for (const b of bulbs) {
+          const a = b.a - rot * 1.1;
+          const z = Math.sin(a) * b.r;
+          const x = Math.cos(a) * b.r;
+          const depth = (z + 150) / 300;
+          if (depth < 0.2) continue;
+
+          const lit = ignite > (1 - b.t) * 0.9;
+          const pulse = 0.5 + 0.5 * Math.sin(now * 0.005 + b.phase);
+          const px = cx + x * s, py = cy + b.y * s;
+
+          tCtx.globalAlpha = lit ? (0.48 + pulse * 0.52) : 0.15;
+          tCtx.fillStyle = lit ? b.c : '#1f3329';
+          tCtx.beginPath();
+          tCtx.arc(px, py, (lit ? 2.6 + pulse * 1.6 : 1.8) * s, 0, Math.PI * 2);
+          tCtx.fill();
+        }
+
+        const starGlow = Math.max(0, Math.min(1, (ignite - 0.78) / 0.22));
+        drawStar(tCtx, cx, cy - 184 * s, 16 * s, 7 * s, starGlow);
+        tCtx.globalAlpha = 1;
       }
-
-      // Разноцветная гирлянда
-      for (const b of bulbs) {
-        const a = b.a - rot * 1.1;
-        const z = Math.sin(a) * b.r;
-        const x = Math.cos(a) * b.r;
-        const depth = (z + 150) / 300;
-        if (depth < 0.2) continue;
-
-        const lit = ignite > (1 - b.t) * 0.9;
-        const pulse = 0.5 + 0.5 * Math.sin(now * 0.005 + b.phase);
-        const px = cx + x * s, py = cy + b.y * s;
-
-        tCtx.globalAlpha = lit ? (0.45 + pulse * 0.55) : 0.15;
-        tCtx.fillStyle = lit ? b.c : '#1f3329';
-        tCtx.beginPath();
-        tCtx.arc(px, py, (lit ? 2.6 + pulse * 1.6 : 1.8) * s, 0, Math.PI * 2);
-        tCtx.fill();
-      }
-
-      // Звезда зажигается в самом конце волны
-      const starGlow = Math.max(0, Math.min(1, (ignite - 0.78) / 0.22));
-      drawStar(tCtx, cx, cy - 184 * s, 16 * s, 7 * s, starGlow);
-
-      tCtx.globalAlpha = 1;
       requestAnimationFrame(renderTree);
     }
     requestAnimationFrame(renderTree);
